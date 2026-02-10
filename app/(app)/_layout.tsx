@@ -1,68 +1,60 @@
-import { Tabs } from 'expo-router';
-import { Home, PieChart, Wallet, Settings } from 'lucide-react-native';
-import { BlurView } from 'expo-blur';
-import { StyleSheet } from 'react-native';
+import React from 'react';
+import { Platform } from 'react-native';
+import { NativeTabs } from '../../components/native-tabs';
 
 export default function AppLayout() {
     return (
-        <Tabs
-            screenOptions={{
-                tabBarActiveTintColor: '#007AFF',
-                tabBarShowLabel: false,
-                tabBarItemStyle: {
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    paddingTop: 0,
-                },
-                tabBarStyle: {
-                    position: 'absolute',
-                    bottom: 25,
-                    left: 20,
-                    right: 20,
-                    elevation: 0,
-                    borderTopWidth: 0,
-                    backgroundColor: 'transparent',
-                    height: 70,
-                    borderRadius: 35,
-                    overflow: 'hidden',
-                },
-                tabBarBackground: () => (
-                    <BlurView
-                        tint="regular"
-                        intensity={80} // High intensity for "liquid" look
-                        style={StyleSheet.absoluteFill}
-                    />
-                ),
-            }}
+        <NativeTabs
+            translucent={true}
+            sidebarAdaptable={true}
+            hapticFeedbackEnabled={true}
+            tabBarActiveTintColor="#1A202C"
+            tabBarInactiveTintColor="#94A3B8"
+            labeled={true}
         >
-            <Tabs.Screen
+            <NativeTabs.Screen
                 name="dashboard"
                 options={{
-                    title: 'Dashboard',
-                    tabBarIcon: ({ color }) => <Home size={24} color={color} />,
-                    headerShown: false,
+                    title: 'Home',
+                    tabBarIcon: ({ focused }: { focused: boolean }) =>
+                        Platform.OS === 'ios'
+                            ? { sfSymbol: focused ? 'house.fill' : 'house' }
+                            : require('../../assets/adaptive-icon.png'), // Placeholder for Android
                 }}
             />
-            <Tabs.Screen
+
+            <NativeTabs.Screen
                 name="transactions"
                 options={{
-                    title: 'Transactions',
-                    tabBarIcon: ({ color }) => <Wallet size={24} color={color} />,
-                    headerShown: false,
+                    title: 'Activity',
+                    tabBarIcon: ({ focused }: { focused: boolean }) =>
+                        Platform.OS === 'ios'
+                            ? { sfSymbol: 'chart.xyaxis.line' }
+                            : require('../../assets/adaptive-icon.png'),
                 }}
             />
-            <Tabs.Screen
+
+            <NativeTabs.Screen
+                name="spending"
+                options={{
+                    title: 'Add',
+                    tabBarIcon: ({ focused }: { focused: boolean }) =>
+                        Platform.OS === 'ios'
+                            ? { sfSymbol: focused ? 'plus.circle.fill' : 'plus.circle' }
+                            : require('../../assets/adaptive-icon.png'),
+                }}
+            />
+
+            <NativeTabs.Screen
                 name="savings"
                 options={{
                     title: 'Savings',
-                    tabBarIcon: ({ color }) => <PieChart size={24} color={color} />,
-                    headerShown: false,
+                    tabBarIcon: ({ focused }: { focused: boolean }) =>
+                        Platform.OS === 'ios'
+                            ? { sfSymbol: focused ? 'chart.pie.fill' : 'chart.pie' }
+                            : require('../../assets/adaptive-icon.png'),
                 }}
             />
-        </Tabs>
+        </NativeTabs>
     );
 }
-
-const styles = StyleSheet.create({
-    // Add any extra styles if needed
-});

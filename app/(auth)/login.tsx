@@ -3,21 +3,27 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityInd
 import { useAuth } from '../../context/AuthContext';
 import { Link } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useForm, Controller } from 'react-hook-form';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
+
+const schema = yup.object().shape({
+    email: yup.string().email('Invalid email').required('Email is required'),
+    password: yup.string().required('Password is required'),
+});
 
 export default function Login() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
     const { signIn } = useAuth();
     const [loading, setLoading] = useState(false);
 
-    const handleLogin = async () => {
-        if (!email || !password) {
-            Alert.alert('Error', 'Please fill in all fields');
-            return;
-        }
+    const { control, handleSubmit, formState: { errors } } = useForm({
+        resolver: yupResolver(schema),
+    });
+
+    const onSubmit = async (data: any) => {
         setLoading(true);
         try {
-            await signIn(email, password);
+            await signIn(data);
         } catch (error: any) {
             Alert.alert('Login Failed', error.response?.data?.detail || 'Something went wrong');
         } finally {
@@ -33,28 +39,44 @@ export default function Login() {
 
                 <View style={styles.inputContainer}>
                     <Text style={styles.label}>Email</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="enter your email"
-                        value={email}
-                        onChangeText={setEmail}
-                        autoCapitalize="none"
-                        keyboardType="email-address"
+                    <Controller
+                        control={control}
+                        name="email"
+                        render={({ field: { onChange, onBlur, value } }) => (
+                            <TextInput
+                                style={[styles.input, errors.email && styles.inputError]}
+                                placeholder="enter your email"
+                                onBlur={onBlur}
+                                onChangeText={onChange}
+                                value={value}
+                                autoCapitalize="none"
+                                keyboardType="email-address"
+                            />
+                        )}
                     />
+                    {errors.email && <Text style={styles.errorText}>{errors.email.message as string}</Text>}
                 </View>
 
                 <View style={styles.inputContainer}>
                     <Text style={styles.label}>Password</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="enter your password"
-                        value={password}
-                        onChangeText={setPassword}
-                        secureTextEntry
+                    <Controller
+                        control={control}
+                        name="password"
+                        render={({ field: { onChange, onBlur, value } }) => (
+                            <TextInput
+                                style={[styles.input, errors.password && styles.inputError]}
+                                placeholder="enter your password"
+                                onBlur={onBlur}
+                                onChangeText={onChange}
+                                value={value}
+                                secureTextEntry
+                            />
+                        )}
                     />
+                    {errors.password && <Text style={styles.errorText}>{errors.password.message as string}</Text>}
                 </View>
 
-                <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
+                <TouchableOpacity style={styles.button} onPress={handleSubmit(onSubmit)} disabled={loading}>
                     {loading ? (
                         <ActivityIndicator color="#fff" />
                     ) : (
@@ -113,6 +135,14 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         fontSize: 16,
         backgroundColor: '#fafafa',
+    },
+    inputError: {
+        borderColor: 'red',
+    },
+    errorText: {
+        color: 'red',
+        fontSize: 12,
+        marginTop: 4,
     },
     button: {
         height: 50,
